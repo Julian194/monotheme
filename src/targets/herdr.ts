@@ -39,11 +39,14 @@ export default defineTarget({
   build: (c) => {
     const conf = c.config("herdr", "config.toml");
     let s = c.read(conf);
+    s = /\[theme\]\s*[\s\S]*?name\s*=/.test(s)
+      ? s.replace(/(\[theme\]\s*[\s\S]*?name\s*=\s*)"[^"]*"/, '$1"terminal"')
+      : `[theme]\nname = "terminal"\n\n${s}`;
     s = /\[theme\.custom\]/.test(s)
       ? s.replace(/\[theme\.custom\][\s\S]*$/, toHerdrTheme(c.theme))
       : s + "\n" + toHerdrTheme(c.theme);
     c.write(conf, s);
     c.run("herdr server reload-config");
-    return "[theme.custom] (reload-config)";
+    return "[theme] name=terminal + [theme.custom] (reload-config)";
   },
 });
